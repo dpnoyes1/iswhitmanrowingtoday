@@ -1,12 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Crossed oars in the site's colors. favicon.ico and apple-touch-icon.png are made from this. -->
-  <rect width="64" height="64" rx="13" fill="#0b1e2d"/>
-  <g transform="rotate(-38 32 38)" fill="#74b0da">
-    <rect x="29.5" y="20" width="5" height="43" rx="2.5"/>
-    <path d="M37 6v16a4 4 0 0 1-4 4h-4a5 5 0 0 1-5-5V6a2.5 2.5 0 0 1 2.5-2.5h8A2.5 2.5 0 0 1 37 6z"/>
-  </g>
-  <g transform="rotate(38 32 38)" fill="#eef2f4">
-    <rect x="29.5" y="20" width="5" height="43" rx="2.5" stroke="#0b1e2d" stroke-width="3" paint-order="stroke"/>
-    <path d="M27 6v16a4 4 0 0 0 4 4h4a5 5 0 0 0 5-5V6a2.5 2.5 0 0 0-2.5-2.5h-8A2.5 2.5 0 0 0 27 6z"/>
-  </g>
+  <!-- The team's W logo, traced from the original PNG, on black. favicon.ico and
+       apple-touch-icon.png are made from this. -->
+  <rect width="64" height="64" rx="8" fill="#000"/>
+  <path transform="translate(32 32) scale(1.06) translate(-32 -31.5)" fill="#7bafd4" stroke="#fff" stroke-width="4" stroke-miterlimit="10" paint-order="stroke"
+    d="M30 12.1 22.6 41 17.9 19.2H20.9V12.1H6V19.2H10.1L18 51H26.3L32 28.1 37.7 51H45.9L53.9 19.2H57.9V12.1H43.6V19.2H46.5L41.3 40.6 34 12.1Z"/>
 </svg>
