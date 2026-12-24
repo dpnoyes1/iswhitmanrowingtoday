@@ -7,6 +7,7 @@ Static site for https://iswhitmanrowingtoday.com, hosted on Netlify. No build st
 | `index.html` | Practice status for today and the next 4 days (weekends share a card), driven by the "Is Whitman Rowing Today Website" Google Sheet |
 | `calendar/index.html` | Season calendar. Practices come from the same Sheet tabs as the home page; regattas, travel days, school days, milestones and spring break come from the Sheet's "Calendar" tab |
 | `schedule.js` | Shared by both pages: loads the Sheet and applies the practice rules for a date |
+| `nav.css` | The This Week / Calendar tabs at the top of both pages |
 | `nest-logger/index.html` | Separate unlisted, no-index page for the Nest temperature logger project |
 | `_redirects` | Sends the old `/weather` and `/weather2-test` links to the weather site, https://dcrowingweather.netlify.app (repo `dpnoyes1/dcrowingweather`) |
 

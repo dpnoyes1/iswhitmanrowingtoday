@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/nav.css">
 <style>
   :root {
     --ink: #0b1e2d;
@@ -47,7 +48,6 @@
   }
   h1 { font-size: 20px; font-weight: 500; margin: 0 0 6px; }
   a { color: var(--dawn); }
-  header a { font-size: 13px; }
 
   .key {
     text-align: center;
@@ -192,10 +192,14 @@
 </head>
 <body>
 
+  <nav class="tabs" aria-label="Pages">
+    <a href="/">This Week</a>
+    <a href="/calendar/" aria-current="page">Calendar</a>
+  </nav>
+
   <header>
     <p class="eyebrow">Whitman Rowing</p>
     <h1>SEASON CALENDAR</h1>
-    <a href="/">Is there practice today?</a>
   </header>
 
   <main>

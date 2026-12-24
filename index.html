@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/nav.css">
 <style>
   :root {
     --ink: #0b1e2d;      /* deep river navy - background */
@@ -234,7 +235,6 @@
     line-height: 1.5;
   }
 
-  .note a { color: var(--dawn); }
   .note.error { color: var(--stop); }
 
   /* ----- Desktop / tablet ----- */
@@ -279,6 +279,11 @@
 </head>
 <body>
 
+  <nav class="tabs" aria-label="Pages">
+    <a href="/" aria-current="page">This Week</a>
+    <a href="/calendar/">Calendar</a>
+  </nav>
+
   <header>
     <p class="eyebrow">Whitman Rowing</p>
     <h1>PRACTICE?</h1>
@@ -303,7 +308,6 @@
     </div>
 
     <p class="note" id="note">Loading today&rsquo;s schedule&hellip;</p>
-    <p class="note"><a href="/calendar/">See the full season calendar</a></p>
   </main>
 
 <script src="/schedule.js"></script>
