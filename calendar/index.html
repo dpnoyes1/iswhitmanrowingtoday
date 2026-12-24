@@ -19,6 +19,7 @@
     --stop: #FF0000;
     --partial: #FFA500;
     --break: #c9a6ff;
+    --travel: #5fd6c4;
   }
 
   * { box-sizing: border-box; }
@@ -74,6 +75,7 @@
   .t-no { --c: var(--stop); }
   .t-partial, .t-change { --c: var(--partial); }
   .t-regatta { --c: var(--dawn); }
+  .t-travel { --c: var(--travel); }
   .t-school { --c: var(--mist); }
   .t-milestone { --c: var(--fog); }
   .t-spring-break { --c: var(--break); }
@@ -192,6 +194,7 @@
       <span class="t-partial"><i class="p"></i>Partial / Change</span>
       <span class="t-no"><i class="p"></i>No practice</span>
       <span class="t-regatta"><i></i>Regatta</span>
+      <span class="t-travel"><i></i>Travel day</span>
       <span class="t-milestone"><i></i>Milestone</span>
       <span class="t-spring-break"><i></i>Spring break</span>
       <span class="t-school"><i></i>MCPS school day change</span>
@@ -205,8 +208,8 @@
 <script src="/schedule.js"></script>
 <script>
   // Everything on this page comes from the Google Sheet. Practices use the
-  // same rules as the home page (see schedule.js). Regattas, school days,
-  // milestones and spring break come from the "Calendar" tab.
+  // same rules as the home page (see schedule.js). Regattas, travel
+  // days, school days, milestones and spring break come from the "Calendar" tab.
 
   // Items longer than this are listed under the month name instead of
   // being repeated on every day.
@@ -324,14 +327,14 @@
         chips.push(chip('practice ' + typeClass(practice.status), PRACTICE_NAMES[practice.status], practice.reason));
         if (practice.isOverride && practice.reason) {
           const prev = notes[notes.length - 1];
-          // Join runs of the same entry, stepping over a Sunday off.
+          // Join runs of the same entry, stepping over a weekend off.
           if (prev && prev.status === practice.status && prev.reason === practice.reason &&
-              addDays(prev.end, 2) >= date) prev.end = date;
+              addDays(prev.end, 3) >= date) prev.end = date;
           else notes.push({ start: date, end: date, status: practice.status, reason: practice.reason });
         }
       }
       dayItems.forEach(i => {
-        chips.push(chip('item ' + typeClass(i.type), i.title, sameDay(date, i.start) || sameDay(date, first) ? i.info : ''));
+        chips.push(chip('item ' + typeClass(i.type), i.title, i.info));
       });
 
       const cell = el('div', 'day' + (date < today ? ' past' : '') + (sameDay(date, today) ? ' today' : ''));
