@@ -125,6 +125,30 @@ function isShiftSeason(season) {
     (season['Season'] || '').trim().toLowerCase() === setting('Shift season').toLowerCase();
 }
 
+function isRegattaRow(row) {
+  return (row['Type'] || '').trim().toLowerCase() === 'regatta';
+}
+
+// Turns the Calendar tab's regattas into the entries a race day needs: NO
+// practice, plus REGATTA for the home page banner. They go ahead of the form
+// rows, so a form entry for the same date still wins.
+function withRegattas(calendarRows, formRows) {
+  const entries = [];
+  calendarRows.forEach(r => {
+    const start = parseDate(r['Start Date']);
+    const title = (r['Title'] || '').trim();
+    if (!start || !title || !isRegattaRow(r)) return;
+    const end = parseDate(r['End Date']) || start;
+    let d = start;
+    do {
+      ['NO', 'REGATTA'].forEach(status =>
+        entries.push({ 'Date': d, 'Status': status, 'Reason': title, fromCalendar: true }));
+      d = addDays(d, 1);
+    } while (d <= end);
+  });
+  return [...entries, ...formRows];
+}
+
 // An override for the date wins, and its Reason (if given) is shown
 // as-is. Otherwise, use the season's weekly pattern, with the reason
 // shown as "Standard Schedule" (or the Early/Late squads on a
@@ -143,7 +167,8 @@ function detailsFor(date, seasons, overrides) {
   }
   // Flags Early/Late text so the card can style it and show the shift key.
   function result(status, reason) {
-    return { status, reason, inSeason: !!season, shifts: !!shiftText && reason === shiftText };
+    return { status, reason, inSeason: !!season, shiftSeason: isShiftSeason(season),
+      shifts: !!shiftText && reason === shiftText };
   }
 
   // Newest form submission wins if a date was entered more than once
@@ -160,7 +185,8 @@ function detailsFor(date, seasons, overrides) {
     else if (status === 'CHANGE') reason = 'Practice Time Changed: Check Slack';
     else if (status === 'YES') reason = yesText();
     else reason = 'Standard Schedule';
-    return { ...result(status, reason), isOverride: true, fromForm: !!reasonRaw };
+    return { ...result(status, reason), isOverride: true, fromForm: !!reasonRaw,
+      isRegatta: !!override.fromCalendar };
   }
 
   const status = season ? normalizeStatus(season[WEEKDAYS[date.getDay()]]) : 'NO';

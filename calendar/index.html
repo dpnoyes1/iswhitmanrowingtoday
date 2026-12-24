@@ -247,7 +247,7 @@
   function readItems(rows, overrides) {
     const items = rows.map(r => {
       const start = parseDate(r['Start Date']);
-      const type = (r['Type'] || '').trim();
+      const type = isRegattaRow(r) ? 'Regatta' : (r['Type'] || '').trim();
       const title = (r['Title'] || '').trim();
       return {
         start,
@@ -392,12 +392,13 @@
     const note = document.getElementById('note');
 
     try {
-      const [seasons, overrides, rows] = await Promise.all([
+      const [seasons, formRows, rows] = await Promise.all([
         fetchTab(SEASONS_GID),
         fetchTab(OVERRIDES_GID),
         fetchTab(CALENDAR_GID),
         loadSettings()
       ]);
+      const overrides = withRegattas(rows, formRows);
       const items = readItems(rows, overrides);
 
       // From this month through the month of the last item in the sheet.

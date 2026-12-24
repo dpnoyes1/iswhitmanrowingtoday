@@ -308,10 +308,10 @@
 
 <script src="/schedule.js"></script>
 <script>
-  // ----- LAYOUT: switch by hand when the season changes -----
-  //   'week'   = winter: today plus the next 4 days, with Saturday and
-  //              Sunday combined into one "Weekend" card
-  //   'twoDay' = on the water (spring/fall): just Today and Tomorrow
+  // ----- LAYOUT: stays on 'week' all year -----
+  //   'week'   = today plus the next 4 days, with Saturday and Sunday
+  //              combined into one "Weekend" card
+  //   'twoDay' = just Today and Tomorrow
   const LAYOUT = 'week';
   // ----------------------------------------------------------
 
@@ -378,7 +378,8 @@
   // note (or a form entry's reason, if there is one), and reads OFF (no in-person practice) when both days
   // are off. If an override puts practice on either weekend day,
   // the card shows the busiest status and also lists each day's details
-  // so nothing gets hidden.
+  // so nothing gets hidden. The OYO note is for the shift season (winter), so
+  // it's left off weekends with practice in other seasons.
   function slotDetails(slot, seasons, overrides) {
     const each = slot.days.map(d => ({ date: d, ...detailsFor(d, seasons, overrides) }));
     if (!slot.weekend) return each[0];
@@ -387,11 +388,14 @@
     if (allOff) {
       // A form entry with a reason (e.g. Winter Break) replaces the OYO note.
       const notes = [...new Set(each.filter(e => e.fromForm).map(e => e.reason))];
-      return { status: 'NO', label: 'OFF', reason: notes.length ? notes.join('\n') : setting('Weekend note') || 'Standard Schedule' };
+      // A winter regatta is listed with the note, since the other day is still OYO.
+      const keepNote = !notes.length || each.some(e => e.isRegatta && e.shiftSeason);
+      if (keepNote && setting('Weekend note')) notes.push(setting('Weekend note'));
+      return { status: 'NO', label: 'OFF', reason: notes.join('\n') || 'Standard Schedule' };
     }
 
     const top = each.reduce((a, b) => (STATUS_RANK[b.status] > STATUS_RANK[a.status] ? b : a));
-    const weekendNote = setting('Weekend note');
+    const weekendNote = each.some(e => e.shiftSeason) ? setting('Weekend note') : '';
     const reason = (weekendNote ? weekendNote + '\n\n' : '') + each.map(e =>
       WEEKDAYS[e.date.getDay()].slice(0, 3) + ': ' + e.status +
       (e.status === 'NO' && e.reason === 'Standard Schedule' ? '' : '\n' + e.reason)
@@ -502,11 +506,13 @@
     const note = document.getElementById('note');
 
     try {
-      const [seasons, overrides] = await Promise.all([
+      const [seasons, formRows, calendarRows] = await Promise.all([
         fetchTab(SEASONS_GID),
         fetchTab(OVERRIDES_GID),
+        fetchTab(CALENDAR_GID),
         loadSettings()
       ]);
+      const overrides = withRegattas(calendarRows, formRows);
 
       if (LAYOUT === 'week') renderWeek(today, seasons, overrides);
       else renderTwoDay(today, seasons, overrides);
