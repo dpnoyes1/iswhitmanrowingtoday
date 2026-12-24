@@ -140,8 +140,8 @@
     margin-right: 5px;
   }
   .chip.item { border-left: 3px solid var(--c); padding-left: 6px; }
-  .chip.item.t-regatta { background: var(--dawn); color: var(--ink); padding: 3px 6px; }
-  .chip.item.t-regatta small { color: var(--ink); }
+  .chip.item.t-regatta, .chip.item.t-spring-break { background: var(--c); color: var(--ink); padding: 3px 6px; }
+  .chip.item.t-regatta small, .chip.item.t-spring-break small { color: var(--ink); }
 
   .agenda, .detail { display: none; }
 
@@ -164,7 +164,7 @@
     .day.selected { background: #22435c; }
     .day .chip { display: inline-block; width: 8px; height: 8px; margin: 2px; padding: 0; border: 0; background: var(--c); }
     .day .chip.practice { border-radius: 50%; }
-    .day .chip.item, .day .chip.item.t-regatta { background: var(--c); padding: 0; border: 0; }
+    .day .chip.item, .day .chip.item.t-regatta, .day .chip.item.t-spring-break { background: var(--c); padding: 0; border: 0; }
     .day .chip > * { display: none; }
 
     .detail { display: block; background: var(--ink-2); border: 1px solid var(--line); border-top: 0; padding: 10px 12px; font-size: 13px; }
@@ -262,8 +262,8 @@
   }
 
   // The practice line for a day, or null when there is nothing to say: out
-  // of season, a normal day off, or a regatta day (unless a form entry says
-  // there is practice too).
+  // of season, a normal day off, a regatta day (unless a form entry says
+  // there is practice too), or spring break training.
   function practiceFor(date, items, seasons, overrides) {
     const d = detailsFor(date, seasons, overrides);
     const regatta = items.some(i => i.type === 'Regatta');
@@ -271,7 +271,11 @@
     if (regatta && d.status === 'NO') return null;
     let reason = d.reason === 'Standard Schedule' ? '' : d.reason;
     // Don't repeat a form entry that says the same thing as the day's item.
-    if (items.some(i => i.title === reason)) reason = '';
+    const same = items.find(i => reason === i.title || reason === i.title + '\n' + i.info);
+    if (same) {
+      if (same.type === 'Spring Break') return null;   // the training is the practice
+      reason = '';
+    }
     return { ...d, reason };
   }
 
