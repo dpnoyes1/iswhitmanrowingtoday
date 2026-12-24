@@ -200,7 +200,7 @@
   <main>
     <div class="legend">
       <span class="t-yes"><i class="p"></i>Practice</span>
-      <span class="t-partial"><i class="p"></i>Partial / Change</span>
+      <span class="t-partial"><i class="p"></i>Partial / Change / TBD</span>
       <span class="t-no"><i class="p"></i>No practice</span>
       <span class="t-regatta"><i></i>Regatta</span>
       <span class="t-travel"><i></i>Travel day</span>
@@ -225,6 +225,8 @@
   const LONG_ITEM_DAYS = 7;
 
   const PRACTICE_NAMES = { YES: 'Practice', NO: 'No practice', PARTIAL: 'Partial practice', CHANGE: 'Practice' };
+  // A form entry with this reason is shown as the day's practice label.
+  const TBD_TEXT = 'Practice TBD';
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -286,6 +288,11 @@
     return { ...d, reason };
   }
 
+  // The label and small text for a day's practice.
+  function practiceText(p) {
+    return p.reason === TBD_TEXT ? [TBD_TEXT, ''] : [PRACTICE_NAMES[p.status], p.reason];
+  }
+
   function chip(cls, title, info) {
     const c = el('div', 'chip ' + cls);
     c.append(el('b', '', title));
@@ -335,7 +342,7 @@
       const practice = practiceFor(date, dayItems, seasons, overrides);
       const chips = [];
       if (practice) {
-        chips.push(chip('practice ' + typeClass(practice.status), PRACTICE_NAMES[practice.status], practice.reason));
+        chips.push(chip('practice ' + typeClass(practice.status), ...practiceText(practice)));
         if (practice.isOverride && practice.reason) {
           const prev = notes[notes.length - 1];
           // Join runs of the same entry, stepping over a weekend off.
@@ -361,7 +368,10 @@
 
     const agenda = el('ul', 'agenda');
     [...inMonth.filter(i => !i.long).map(i => ({ ...i, cls: typeClass(i.type) })),
-      ...notes.map(n => ({ ...n, cls: typeClass(n.status), title: PRACTICE_NAMES[n.status], info: n.reason }))]
+      ...notes.map(n => {
+        const [title, info] = practiceText(n);
+        return { ...n, cls: typeClass(n.status), title, info };
+      })]
       .sort((a, b) => a.start - b.start)
       .forEach(r => agenda.append(agendaRow(r.cls, r.start, r.end, r.title, r.info, today)));
 
