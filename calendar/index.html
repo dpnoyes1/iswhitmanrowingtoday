@@ -155,6 +155,15 @@
     .legend { font-size: 13px; }
   }
 
+  /* Tablet: tighter spacing so a word like "Championships" fits on a line. */
+  @media (min-width: 760px) and (max-width: 1000px) {
+    body { padding-left: 12px; padding-right: 12px; }
+    .day { padding: 5px 4px; }
+    .chip { font-size: 11px; }
+    .chip.item { padding-left: 4px; }
+    .chip.item.t-regatta, .chip.item.t-spring-break { padding: 3px 4px; }
+  }
+
   /* Phone: the grid shows only colored markers. Tapping a day shows its
      details, and everything that isn't a normal practice is listed below. */
   @media (max-width: 759px) {
