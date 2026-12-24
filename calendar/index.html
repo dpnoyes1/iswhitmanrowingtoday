@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Season Calendar | Whitman Rowing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b1e2d;
+    --ink-2: #142b3d;
+    --line: #27435a;
+    --mist: #93a9b8;
+    --fog: #eef2f4;
+    --dawn: #74b0da;
+    --go: #00FF00;
+    --stop: #FF0000;
+    --partial: #FFA500;
+    --break: #c9a6ff;
+    --deadline: #ffe08a;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--fog);
+    font-family: 'Inter', system-ui, sans-serif;
+    padding: 16px 12px 32px;
+  }
+
+  header, main { max-width: 1200px; margin: 0 auto; }
+  header { text-align: center; }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dawn);
+    margin: 0 0 4px;
+  }
+  h1 { font-size: 20px; font-weight: 500; margin: 0 0 6px; }
+  a { color: var(--dawn); }
+  header a { font-size: 13px; }
+
+  .key {
+    text-align: center;
+    font-size: 13px;
+    color: var(--mist);
+    margin: 14px 0 0;
+  }
+
+  .legend, .months {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12px;
+    color: var(--mist);
+    margin: 12px 0 0;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; background: var(--c); }
+  .months a { padding: 4px 2px; font-size: 14px; font-weight: 600; }
+
+  /* Practice markers are round, everything else is square. */
+  .legend i.p { border-radius: 50%; }
+
+  .t-yes { --c: var(--go); }
+  .t-no { --c: var(--stop); }
+  .t-partial, .t-change { --c: var(--partial); }
+  .t-regatta { --c: var(--dawn); }
+  .t-school { --c: var(--mist); }
+  .t-milestone { --c: var(--fog); }
+  .t-spring-break { --c: var(--break); }
+  .t-deadline { --c: var(--deadline); }
+
+  .month { margin-top: 28px; scroll-margin-top: 8px; }
+  h2 {
+    font-family: 'Bebas Neue', 'Inter', sans-serif;
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    margin: 0 0 8px;
+  }
+
+  .long { font-size: 13px; line-height: 1.45; margin: 0 0 8px; padding-left: 10px; border-left: 3px solid var(--c); }
+  .long small, .agenda small { color: var(--mist); font-size: 12px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .dow {
+    background: var(--ink);
+    color: var(--mist);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    padding: 5px 0;
+  }
+  .day { background: var(--ink-2); min-height: 116px; padding: 6px; position: relative; }
+  .day.blank { background: var(--ink); }
+  .day.past > * { opacity: 0.45; }
+  .day.today { outline: 2px solid var(--dawn); outline-offset: -1px; z-index: 1; }
+
+  .num {
+    display: block;
+    font: 600 13px 'Inter', system-ui, sans-serif;
+    color: var(--fog);
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0 0 4px;
+  }
+
+  .chip {
+    font-size: 12px;
+    line-height: 1.35;
+    margin-top: 4px;
+    overflow-wrap: break-word;
+  }
+  .chip b { font-weight: 600; }
+  .chip small { display: block; font-size: 11px; color: var(--mist); white-space: pre-line; }
+  .chip.practice b::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c);
+    margin-right: 5px;
+  }
+  .chip.item { border-left: 3px solid var(--c); padding-left: 6px; }
+  .chip.item.t-regatta { background: var(--dawn); color: var(--ink); padding: 3px 6px; }
+  .chip.item.t-regatta small { color: var(--ink); }
+
+  .agenda, .detail { display: none; }
+
+  .note { text-align: center; font-size: 13px; color: var(--mist); margin: 24px 0 0; }
+  .note.error { color: var(--stop); }
+
+  @media (min-width: 760px) {
+    body { padding: 22px 32px 40px; }
+    .eyebrow { font-size: 13px; }
+    h1 { font-size: 24px; }
+    .legend { font-size: 13px; }
+  }
+
+  /* Phone: the grid shows only colored markers. Tapping a day shows its
+     details, and everything that isn't a normal practice is listed below. */
+  @media (max-width: 759px) {
+    .day { min-height: 50px; padding: 5px 4px; text-align: center; font-size: 0; }
+    .num { width: 100%; cursor: pointer; font-size: 14px; }
+    .num::after { content: ''; position: absolute; inset: 0; }
+    .day.selected { background: #22435c; }
+    .day .chip { display: inline-block; width: 8px; height: 8px; margin: 2px; padding: 0; border: 0; background: var(--c); }
+    .day .chip.practice { border-radius: 50%; }
+    .day .chip.item, .day .chip.item.t-regatta { background: var(--c); padding: 0; border: 0; }
+    .day .chip > * { display: none; }
+
+    .detail { display: block; background: var(--ink-2); border: 1px solid var(--line); border-top: 0; padding: 10px 12px; font-size: 13px; }
+    .detail .chip { font-size: 14px; margin-top: 8px; }
+    .detail .chip small { font-size: 13px; }
+
+    .agenda { display: block; list-style: none; margin: 10px 0 0; padding: 0; }
+    .agenda li { display: grid; grid-template-columns: 84px 1fr; gap: 10px; font-size: 14px; line-height: 1.4; padding: 7px 0; border-bottom: 1px solid var(--line); }
+    .agenda li.past { opacity: 0.45; }
+    .agenda time { color: var(--mist); font-size: 13px; }
+    .agenda div { border-left: 3px solid var(--c); padding-left: 8px; }
+    .agenda small { display: block; white-space: pre-line; }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <p class="eyebrow">Whitman Rowing</p>
+    <h1>SEASON CALENDAR</h1>
+    <a href="/">Is there practice today?</a>
+  </header>
+
+  <main>
+    <div class="legend">
+      <span class="t-yes"><i class="p"></i>Practice</span>
+      <span class="t-partial"><i class="p"></i>Partial / Change</span>
+      <span class="t-no"><i class="p"></i>No practice</span>
+      <span class="t-regatta"><i></i>Regatta</span>
+      <span class="t-milestone"><i></i>Milestone</span>
+      <span class="t-spring-break"><i></i>Spring break</span>
+      <span class="t-school"><i></i>MCPS school day change</span>
+      <span class="t-deadline"><i></i>Deadline</span>
+    </div>
+    <p class="key" id="shift-key" hidden></p>
+    <nav class="months" id="months" aria-label="Months"></nav>
+    <div id="calendar"></div>
+    <p class="note" id="note">Loading the season&hellip;</p>
+  </main>
+
+<script src="/schedule.js"></script>
+<script>
+  // Everything on this page comes from the Google Sheet. Practices use the
+  // same rules as the home page (see schedule.js). Regattas, school days,
+  // milestones, spring break and deadlines come from the "Calendar" tab.
+
+  // Items longer than this are listed under the month name instead of
+  // being repeated on every day.
+  const LONG_ITEM_DAYS = 7;
+
+  const PRACTICE_NAMES = { YES: 'Practice', NO: 'No practice', PARTIAL: 'Partial practice', CHANGE: 'Practice change' };
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function typeClass(type) {
+    return 't-' + type.toLowerCase().replace(/[^a-z]+/g, '-');
+  }
+
+  function rangeText(a, b) {
+    if (sameDay(a, b)) return shortDate(a);
+    const sameMonth = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+    return shortDate(a) + (sameMonth ? '–' + b.getDate() : ' – ' + shortDate(b));
+  }
+
+  function readItems(rows, overrides) {
+    const items = rows.map(r => {
+      const start = parseDate(r['Start Date']);
+      const type = (r['Type'] || '').trim();
+      const title = (r['Title'] || '').trim();
+      return {
+        start,
+        end: parseDate(r['End Date']) || start,
+        type,
+        title: type === 'School' ? 'MCPS: ' + title : title,
+        info: [r['Location'], r['Notes']].map(s => (s || '').trim()).filter(Boolean).join('\n')
+      };
+    }).filter(i => i.start && i.title);
+
+    // A REGATTA form entry also counts, unless the Calendar tab already
+    // has a regatta that day.
+    overrides.filter(o => normalizeStatus(o['Status']) === 'REGATTA').forEach(o => {
+      const d = parseDate(o['Date']);
+      if (!d || items.some(i => i.type === 'Regatta' && d >= i.start && d <= i.end)) return;
+      items.push({ start: d, end: d, type: 'Regatta', title: (o['Reason'] || '').trim() || 'Regatta', info: '' });
+    });
+
+    // Math.round absorbs the hour gained or lost at a clock change.
+    items.forEach(i => { i.long = Math.round((i.end - i.start) / 864e5) + 1 > LONG_ITEM_DAYS; });
+    return items.sort((a, b) => a.start - b.start);
+  }
+
+  // The practice line for a day, or null when there is nothing to say: out
+  // of season, a normal day off, or a regatta day with no form entry.
+  function practiceFor(date, items, seasons, overrides) {
+    const d = detailsFor(date, seasons, overrides);
+    if (!d.isOverride) {
+      if (!d.inSeason || d.status === 'NO') return null;
+      if (items.some(i => i.type === 'Regatta')) return null;
+    }
+    let reason = d.reason === 'Standard Schedule' ? '' : d.reason;
+    // The spring break plan says the same thing as its form entry.
+    if (items.some(i => i.title === reason)) reason = '';
+    return { ...d, reason };
+  }
+
+  function chip(cls, title, info) {
+    const c = el('div', 'chip ' + cls);
+    c.append(el('b', '', title));
+    if (info) c.append(el('small', '', info));
+    return c;
+  }
+
+  function agendaRow(cls, start, end, title, info, today) {
+    const li = el('li', end < today ? 'past' : '');
+    const body = el('div', cls, title);
+    if (info) body.append(el('small', '', info));
+    li.append(el('time', '', rangeText(start, end)), body);
+    return li;
+  }
+
+  function renderMonth(first, today, items, seasons, overrides) {
+    const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+    const section = el('section', 'month');
+    section.id = 'm' + first.getFullYear() + '-' + (first.getMonth() + 1);
+    section.append(el('h2', '', first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })));
+
+    const inMonth = items.filter(i => i.start <= last && i.end >= first);
+    inMonth.filter(i => i.long).forEach(i => {
+      const p = el('p', 'long ' + typeClass(i.type), i.title + ' ');
+      p.append(el('small', '', rangeText(i.start, i.end)));
+      section.append(p);
+    });
+
+    const grid = el('div', 'grid');
+    WEEKDAYS.forEach(w => grid.append(el('div', 'dow', w.slice(0, 3))));
+    for (let i = 0; i < first.getDay(); i++) grid.append(el('div', 'day blank'));
+
+    const detail = el('div', 'detail');
+    detail.setAttribute('aria-live', 'polite');
+    function select(cell, date, chips) {
+      grid.querySelectorAll('.selected').forEach(c => c.classList.remove('selected'));
+      cell.classList.add('selected');
+      detail.replaceChildren(el('strong', '', longDate(date)),
+        ...(chips.length ? chips.map(c => c.cloneNode(true)) : [chip('', 'Nothing scheduled')]));
+    }
+    detail.append('Tap a day for details.');
+
+    const notes = [];   // practice entries that differ from the normal week
+    for (let d = first; d <= last; d = addDays(d, 1)) {
+      const date = d;
+      const dayItems = inMonth.filter(i => !i.long && date >= i.start && date <= i.end);
+      const practice = practiceFor(date, dayItems, seasons, overrides);
+      const chips = [];
+      if (practice) {
+        chips.push(chip('practice ' + typeClass(practice.status), PRACTICE_NAMES[practice.status], practice.reason));
+        if (practice.isOverride && practice.reason) {
+          const prev = notes[notes.length - 1];
+          // Join runs of the same entry, stepping over a Sunday off.
+          if (prev && prev.status === practice.status && prev.reason === practice.reason &&
+              addDays(prev.end, 2) >= date) prev.end = date;
+          else notes.push({ start: date, end: date, status: practice.status, reason: practice.reason });
+        }
+      }
+      dayItems.forEach(i => {
+        chips.push(chip('item ' + typeClass(i.type), i.title, sameDay(date, i.start) || sameDay(date, first) ? i.info : ''));
+      });
+
+      const cell = el('div', 'day' + (date < today ? ' past' : '') + (sameDay(date, today) ? ' today' : ''));
+      const num = el('button', 'num', date.getDate());
+      num.type = 'button';
+      num.setAttribute('aria-label', longDate(date));
+      num.addEventListener('click', () => select(cell, date, chips));
+      cell.append(num, ...chips);
+      grid.append(cell);
+      if (sameDay(date, today)) select(cell, date, chips);
+    }
+    while (grid.children.length % 7) grid.append(el('div', 'day blank'));
+
+    const agenda = el('ul', 'agenda');
+    [...inMonth.filter(i => !i.long).map(i => ({ ...i, cls: typeClass(i.type) })),
+      ...notes.map(n => ({ ...n, cls: typeClass(n.status), title: PRACTICE_NAMES[n.status], info: n.reason }))]
+      .sort((a, b) => a.start - b.start)
+      .forEach(r => agenda.append(agendaRow(r.cls, r.start, r.end, r.title, r.info, today)));
+
+    section.append(grid, detail, agenda);
+    return section;
+  }
+
+  // Day numbers are buttons only on phones, where a tap shows the details.
+  const phone = matchMedia('(max-width: 759px)');
+  function syncButtons() {
+    document.querySelectorAll('.num').forEach(b => { b.disabled = !phone.matches; });
+  }
+  phone.addEventListener('change', syncButtons);
+
+  (async function init() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const note = document.getElementById('note');
+
+    try {
+      const [seasons, overrides, rows] = await Promise.all(
+        [SEASONS_GID, OVERRIDES_GID, CALENDAR_GID].map(fetchTab));
+      const items = readItems(rows, overrides);
+
+      // From this month through the month of the last item in the sheet.
+      const lastDay = items.reduce((m, i) => (i.end > m ? i.end : m), today);
+      const calendar = document.getElementById('calendar');
+      const months = document.getElementById('months');
+      for (let m = new Date(today.getFullYear(), today.getMonth(), 1); m <= lastDay;
+           m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+        const section = renderMonth(m, today, items, seasons, overrides);
+        calendar.append(section);
+        const link = el('a', '', m.toLocaleDateString(undefined, { month: 'short' }));
+        link.href = '#' + section.id;
+        months.append(link);
+      }
+
+      const winter = seasons.find(s => (s['Season'] || '').trim().toLowerCase() === 'winter');
+      if (winter && parseDate(winter['End Date']) >= today) {
+        const key = document.getElementById('shift-key');
+        key.textContent = 'Winter practice times. Early: ' + WINTER_SHIFTS.early + ' · Late: ' + WINTER_SHIFTS.late;
+        key.hidden = false;
+      }
+      syncButtons();
+      note.textContent = 'Updates automatically from the season schedule. Dates can change.';
+    } catch (err) {
+      console.error(err);
+      note.textContent = 'Could not load the calendar right now. Try refreshing.';
+      note.classList.add('error');
+    }
+  })();
+</script>
+
+</body>
+</html>
