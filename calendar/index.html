@@ -20,6 +20,7 @@
     --partial: #FFA500;
     --break: #c9a6ff;
     --travel: #5fd6c4;
+    --c: var(--fog);     /* any Type in the sheet without its own color */
   }
 
   * { box-sizing: border-box; }
@@ -225,8 +226,6 @@
   const LONG_ITEM_DAYS = 7;
 
   const PRACTICE_NAMES = { YES: 'Practice', NO: 'No practice', PARTIAL: 'Partial practice', CHANGE: 'Practice' };
-  // A form entry with this reason is shown as the day's practice label.
-  const TBD_TEXT = 'Practice TBD';
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -288,9 +287,10 @@
     return { ...d, reason };
   }
 
-  // The label and small text for a day's practice.
+  // The label and small text for a day's practice. A one-line reason that
+  // starts with "Practice", such as "Practice TBD", is used as the label.
   function practiceText(p) {
-    return p.reason === TBD_TEXT ? [TBD_TEXT, ''] : [PRACTICE_NAMES[p.status], p.reason];
+    return /^practice\b.*$/i.test(p.reason) ? [p.reason, ''] : [PRACTICE_NAMES[p.status], p.reason];
   }
 
   function chip(cls, title, info) {
@@ -392,8 +392,12 @@
     const note = document.getElementById('note');
 
     try {
-      const [seasons, overrides, rows] = await Promise.all(
-        [SEASONS_GID, OVERRIDES_GID, CALENDAR_GID].map(fetchTab));
+      const [seasons, overrides, rows] = await Promise.all([
+        fetchTab(SEASONS_GID),
+        fetchTab(OVERRIDES_GID),
+        fetchTab(CALENDAR_GID),
+        loadSettings()
+      ]);
       const items = readItems(rows, overrides);
 
       // From this month through the month of the last item in the sheet.
@@ -409,10 +413,11 @@
         months.append(link);
       }
 
-      const winter = seasons.find(s => (s['Season'] || '').trim().toLowerCase() === 'winter');
-      if (winter && parseDate(winter['End Date']) >= today) {
+      const shiftSeason = seasons.find(s => isShiftSeason(s) && parseDate(s['End Date']) >= today);
+      if (shiftSeason && setting('Early shift time') && setting('Late shift time')) {
         const key = document.getElementById('shift-key');
-        key.textContent = 'Winter practice times. Early: ' + WINTER_SHIFTS.early + ' · Late: ' + WINTER_SHIFTS.late;
+        key.textContent = shiftSeason['Season'].trim() + ' practice times. Early: ' +
+          setting('Early shift time') + ' · Late: ' + setting('Late shift time');
         key.hidden = false;
       }
       syncButtons();

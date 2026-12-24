@@ -85,7 +85,7 @@
     max-width: 480px;
   }
 
-  /* One line with the winter shift times, shown above the cards. */
+  /* One line with the shift times, shown above the cards. */
   .shift-key {
     text-align: center;
     font-size: 13px;
@@ -315,9 +315,6 @@
   const LAYOUT = 'week';
   // ----------------------------------------------------------
 
-  // Shown on every Weekend card in the 5-day layout.
-  const WEEKEND_TEXT = 'Athletes check slack for coach assigned OYO workout';
-
   // Finds the soonest REGATTA-status row landing within the next 7 days
   // (today through 6 days out, inclusive). Returns null if none.
   function upcomingRegatta(today, overrides) {
@@ -390,11 +387,12 @@
     if (allOff) {
       // A form entry with a reason (e.g. Winter Break) replaces the OYO note.
       const notes = [...new Set(each.filter(e => e.fromForm).map(e => e.reason))];
-      return { status: 'NO', label: 'OFF', reason: notes.length ? notes.join('\n') : WEEKEND_TEXT };
+      return { status: 'NO', label: 'OFF', reason: notes.length ? notes.join('\n') : setting('Weekend note') || 'Standard Schedule' };
     }
 
     const top = each.reduce((a, b) => (STATUS_RANK[b.status] > STATUS_RANK[a.status] ? b : a));
-    const reason = WEEKEND_TEXT + '\n\n' + each.map(e =>
+    const weekendNote = setting('Weekend note');
+    const reason = (weekendNote ? weekendNote + '\n\n' : '') + each.map(e =>
       WEEKDAYS[e.date.getDay()].slice(0, 3) + ': ' + e.status +
       (e.status === 'NO' && e.reason === 'Standard Schedule' ? '' : '\n' + e.reason)
     ).join('\n');
@@ -406,7 +404,7 @@
   function showShiftKey() {
     const key = document.getElementById('shift-key');
     key.innerHTML = '';
-    [['Early', WINTER_SHIFTS.early], ['Late', WINTER_SHIFTS.late]].forEach(([name, time], i) => {
+    [['Early', setting('Early shift time')], ['Late', setting('Late shift time')]].forEach(([name, time], i) => {
       if (i) key.appendChild(document.createTextNode('  ·  '));
       const b = document.createElement('strong');
       b.textContent = name + ':';
@@ -506,7 +504,8 @@
     try {
       const [seasons, overrides] = await Promise.all([
         fetchTab(SEASONS_GID),
-        fetchTab(OVERRIDES_GID)
+        fetchTab(OVERRIDES_GID),
+        loadSettings()
       ]);
 
       if (LAYOUT === 'week') renderWeek(today, seasons, overrides);

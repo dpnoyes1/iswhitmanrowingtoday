@@ -8,34 +8,37 @@ const SHEET_ID = '1c_h72UnGtO8P7U2iy6oPifMRiUG_rVsxAQlHhlyRCZ0';
 const SEASONS_GID = '0';
 const OVERRIDES_GID = '884628836';
 const CALENDAR_GID = '20270301';   // "Calendar" tab: regattas, school days, milestones
+const SETTINGS_GID = '20270302';   // "Settings" tab: shift times, shift pattern, weekend note
 // ----------------------------------------------------------
 
 const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-// ----- WINTER SHIFTS: edit the times here if they change -----
-// Winter practices run in two shifts, Girls and Boys on opposite ones.
-//   Mon / Wed ............ Girls early, Boys late
-//   Tue / Thu ............ Girls late,  Boys early
-//   Fri (even date) ...... Girls early, Boys late
-//   Fri (odd date) ....... Girls late,  Boys early
-const WINTER_SHIFTS = {
-  early: '3:30PM-5:30PM',
-  late:  '5:00PM-7:00PM'
-};
+// Values from the "Settings" tab, keyed by the Setting column. Schedule
+// details belong there, not in this file.
+const settings = {};
 
-// Returns the two-line "Early: ... / Late: ..." shift text for a winter practice
-// day, or null if the weekday has no shift pattern (Sat/Sun).
-function winterShiftText(date) {
-  const day = date.getDay();
-  let girlsEarly;
-  if (day === 1 || day === 3) girlsEarly = true;
-  else if (day === 2 || day === 4) girlsEarly = false;
-  else if (day === 5) girlsEarly = date.getDate() % 2 === 0;
-  else return null;
+async function loadSettings() {
+  try {
+    (await fetchTab(SETTINGS_GID)).forEach(r => {
+      settings[(r['Setting'] || '').trim().toLowerCase()] = (r['Value'] || '').trim();
+    });
+  } catch (err) {
+    // The pages still work without it, just with no shift details.
+    console.error(err);
+  }
+}
 
-  const early = girlsEarly ? 'Girls' : 'Boys';
-  const late  = girlsEarly ? 'Boys'  : 'Girls';
-  return 'Early: ' + early + '\nLate: ' + late;
+function setting(name) {
+  return settings[name.toLowerCase()] || '';
+}
+
+// Returns the two-line "Early: ... / Late: ..." text for a date in the shift
+// season, or null if the Settings tab lists no shifts for that day.
+function shiftTextFor(date) {
+  const day = WEEKDAYS[date.getDay()] + ' shifts';
+  const parity = date.getDate() % 2 === 0 ? ', even dates' : ', odd dates';
+  const [early, late] = (setting(day + parity) || setting(day)).split('/').map(s => s.trim());
+  return early && late ? 'Early: ' + early + '\nLate: ' + late : null;
 }
 
 // Loads a sheet tab via a <script> tag instead of fetch(). Script tags
@@ -117,21 +120,24 @@ function normalizeStatus(v) {
   return 'NO';
 }
 
+function isShiftSeason(season) {
+  return !!season && !!setting('Shift season') &&
+    (season['Season'] || '').trim().toLowerCase() === setting('Shift season').toLowerCase();
+}
+
 // An override for the date wins, and its Reason (if given) is shown
 // as-is. Otherwise, use the season's weekly pattern, with the reason
 // shown as "Standard Schedule" (or the Early/Late squads on a
-// winter YES day). If neither applies, default to NO.
+// YES day in the shift season). If neither applies, default to NO.
 function detailsFor(date, seasons, overrides) {
   const season = seasons.find(s => {
     const start = parseDate(s['Start Date']);
     const end = parseDate(s['End Date']);
     return start && end && date >= start && date <= end;
   });
-  const isWinter = !!season &&
-    (season['Season'] || '').trim().toLowerCase() === 'winter';
 
-  // Default text for a YES day: shift times in winter, otherwise standard.
-  const shiftText = isWinter ? winterShiftText(date) : null;
+  // Default text for a YES day: squads in the shift season, otherwise standard.
+  const shiftText = isShiftSeason(season) ? shiftTextFor(date) : null;
   function yesText() {
     return shiftText || 'Standard Schedule';
   }
