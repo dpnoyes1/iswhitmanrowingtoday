@@ -19,7 +19,6 @@
     --stop: #FF0000;
     --partial: #FFA500;
     --break: #c9a6ff;
-    --deadline: #ffe08a;
   }
 
   * { box-sizing: border-box; }
@@ -78,7 +77,6 @@
   .t-school { --c: var(--mist); }
   .t-milestone { --c: var(--fog); }
   .t-spring-break { --c: var(--break); }
-  .t-deadline { --c: var(--deadline); }
 
   .month { margin-top: 28px; scroll-margin-top: 8px; }
   h2 {
@@ -197,7 +195,6 @@
       <span class="t-milestone"><i></i>Milestone</span>
       <span class="t-spring-break"><i></i>Spring break</span>
       <span class="t-school"><i></i>MCPS school day change</span>
-      <span class="t-deadline"><i></i>Deadline</span>
     </div>
     <p class="key" id="shift-key" hidden></p>
     <nav class="months" id="months" aria-label="Months"></nav>
@@ -209,7 +206,7 @@
 <script>
   // Everything on this page comes from the Google Sheet. Practices use the
   // same rules as the home page (see schedule.js). Regattas, school days,
-  // milestones, spring break and deadlines come from the "Calendar" tab.
+  // milestones and spring break come from the "Calendar" tab.
 
   // Items longer than this are listed under the month name instead of
   // being repeated on every day.
