@@ -262,15 +262,15 @@
   }
 
   // The practice line for a day, or null when there is nothing to say: out
-  // of season, a normal day off, or a regatta day with no form entry.
+  // of season, a normal day off, or a regatta day (unless a form entry says
+  // there is practice too).
   function practiceFor(date, items, seasons, overrides) {
     const d = detailsFor(date, seasons, overrides);
-    if (!d.isOverride) {
-      if (!d.inSeason || d.status === 'NO') return null;
-      if (items.some(i => i.type === 'Regatta')) return null;
-    }
+    const regatta = items.some(i => i.type === 'Regatta');
+    if (!d.isOverride && (!d.inSeason || d.status === 'NO' || regatta)) return null;
+    if (regatta && d.status === 'NO') return null;
     let reason = d.reason === 'Standard Schedule' ? '' : d.reason;
-    // The spring break plan says the same thing as its form entry.
+    // Don't repeat a form entry that says the same thing as the day's item.
     if (items.some(i => i.title === reason)) reason = '';
     return { ...d, reason };
   }
