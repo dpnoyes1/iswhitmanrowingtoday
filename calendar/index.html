@@ -215,7 +215,7 @@
   // being repeated on every day.
   const LONG_ITEM_DAYS = 7;
 
-  const PRACTICE_NAMES = { YES: 'Practice', NO: 'No practice', PARTIAL: 'Partial practice', CHANGE: 'Practice change' };
+  const PRACTICE_NAMES = { YES: 'Practice', NO: 'No practice', PARTIAL: 'Partial practice', CHANGE: 'Practice' };
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -269,13 +269,11 @@
     const regatta = items.some(i => i.type === 'Regatta');
     if (!d.isOverride && (!d.inSeason || d.status === 'NO' || regatta)) return null;
     if (regatta && d.status === 'NO') return null;
+    // Spring break training is the practice, so it isn't listed twice.
+    if (d.status !== 'NO' && items.some(i => i.type === 'Spring Break')) return null;
     let reason = d.reason === 'Standard Schedule' ? '' : d.reason;
     // Don't repeat a form entry that says the same thing as the day's item.
-    const same = items.find(i => reason === i.title || reason === i.title + '\n' + i.info);
-    if (same) {
-      if (same.type === 'Spring Break') return null;   // the training is the practice
-      reason = '';
-    }
+    if (items.some(i => reason === i.title)) reason = '';
     return { ...d, reason };
   }
 
