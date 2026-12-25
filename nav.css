@@ -1,0 +1,32 @@
+/* The "This Week" / "Calendar" tabs at the top of index.html and
+   calendar/index.html. The current page's tab is the filled one. */
+.tabs {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto 14px;
+  padding: 4px;
+  border: 1px solid #3a5a73;
+  border-radius: 12px;
+  background: var(--ink-2);
+}
+.tabs a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fog);
+  text-decoration: none;
+}
+.tabs a:hover { background: rgba(255, 255, 255, 0.08); }
+.tabs a:focus-visible { outline: 2px solid var(--fog); outline-offset: 2px; }
+.tabs a[aria-current="page"] { background: var(--dawn); color: var(--ink); }
+
+@media (min-width: 560px) {
+  .tabs { margin-bottom: 18px; }
+}
